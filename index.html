@@ -5,20 +5,27 @@
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>BeerTrack</title>
   <style>
-    body{margin:0;background:#0f1115;color:#f3f4f6;font-family:system-ui,sans-serif;padding:16px 16px 84px}
+    body{margin:0;background:#0f1115;color:#f3f4f6;font-family:system-ui,sans-serif;padding:16px 16px 88px}
     .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
     .badge{background:#10261e;color:#a7f3d0;border:1px solid #1f513e;padding:6px 10px;border-radius:999px;font-size:12px}
     .card{background:#181b22;border:1px solid #2a2f3b;border-radius:14px;padding:14px;margin-bottom:12px}
     .big{font-size:36px;font-weight:800;color:#f59e0b}
     .muted{color:#9ca3af;font-size:14px}
     .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
-    button{border:1px solid #2a2f3b;border-radius:12px;background:#12141a;color:#f3f4f6;padding:12px 8px;font-weight:700;cursor:pointer}
+    .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+    button,select{border:1px solid #2a2f3b;border-radius:12px;background:#12141a;color:#f3f4f6;padding:11px 10px;font-weight:700;cursor:pointer}
     button.active{border-color:#f59e0b;background:#2a2111;color:#fde68a}
     button.vol{background:#f59e0b;color:#111;border:0;padding:16px 8px;font-size:16px}
-    .row{display:flex;gap:8px;flex-wrap:wrap}
+    .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
     .item{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #2a2f3b}
     nav{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px;background:#12141a;border-top:1px solid #2a2f3b}
     #err{display:none;background:#3b1116;border:1px solid #991b1b;color:#fecaca;padding:10px;border-radius:10px;margin-bottom:12px;font-size:13px}
+    .chart-wrap{margin-top:14px;background:#12141a;border:1px solid #2a2f3b;border-radius:12px;padding:12px 10px 8px}
+    .bars{display:flex;align-items:flex-end;gap:4px;height:140px}
+    .bar-col{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;height:100%;justify-content:flex-end}
+    .bar-val{font-size:9px;color:#d1d5db;margin-bottom:3px;white-space:nowrap}
+    .bar{width:100%;background:#f59e0b;border-radius:6px 6px 0 0;min-height:2px;transition:height .2s ease}
+    .bar-lbl{font-size:10px;color:#9ca3af;margin-top:5px;white-space:nowrap}
   </style>
 </head>
 <body>
@@ -63,13 +70,38 @@
 
   <div id="tab-stats" style="display:none;">
     <div class="card">
-      <strong>Statistiques</strong>
-      <div class="big" id="stVol" style="margin-top:8px;">0,0 L</div>
+      <strong>Vue &amp; Graphique</strong>
+      <div class="grid2">
+        <select id="selYear" aria-label="Année"></select>
+        <select id="selMonth" aria-label="Mois">
+          <option value="all">Tous les mois (12 barres)</option>
+          <option value="0">Janvier</option>
+          <option value="1">Février</option>
+          <option value="2">Mars</option>
+          <option value="3">Avril</option>
+          <option value="4">Mai</option>
+          <option value="5">Juin</option>
+          <option value="6">Juillet</option>
+          <option value="7">Août</option>
+          <option value="8">Septembre</option>
+          <option value="9">Octobre</option>
+          <option value="10">Novembre</option>
+          <option value="11">Décembre</option>
+        </select>
+      </div>
+
+      <div class="big" id="stVol" style="margin-top:12px;">0,0 L</div>
       <div class="muted" id="stMeta">0 verres · Favori : -</div>
       <div class="muted" id="stFav" style="margin-top:6px;">Jour/créneau : -</div>
+
+      <div class="chart-wrap">
+        <div class="muted" id="chartCaption" style="margin-bottom:6px;font-size:12px;">Litres par mois</div>
+        <div class="bars" id="bars"></div>
+      </div>
     </div>
+
     <div class="card">
-      <strong>Historique</strong>
+      <strong>Historique de la vue</strong>
       <div id="hist"></div>
     </div>
   </div>
@@ -82,9 +114,12 @@
   <script>
     (function () {
       const TYPES = ["Guinness", "Blonde", "IPA", "Blanche", "Ambrée", "Fruitée"];
+      const MONTHS = ["Jan", "Fév", "Mar", "Avr", "Mai", "Juin", "Juil", "Aoû", "Sep", "Oct", "Nov", "Déc"];
       const KEY = "beertrack_v2";
       let mem = [];
       let selected = TYPES[0];
+      let filterYear = new Date().getFullYear();
+      let filterMonth = "all";
 
       function showErr(msg) {
         const el = document.getElementById("err");
@@ -109,13 +144,64 @@
 
       let entries = load();
 
+      function syncYearOptions() {
+        const nowYear = new Date().getFullYear();
+        const years = new Set([nowYear]);
+        entries.forEach(e => years.add(new Date(e.ts).getFullYear()));
+        const sorted = Array.from(years).sort((a, b) => b - a);
+        if (!sorted.includes(filterYear)) filterYear = sorted[0];
+
+        const sel = document.getElementById("selYear");
+        sel.innerHTML = sorted.map(y => `<option value="${y}" ${y === filterYear ? "selected" : ""}>${y}</option>`).join("");
+      }
+
+      function renderChart(scopedEntries) {
+        const barsEl = document.getElementById("bars");
+        const capEl = document.getElementById("chartCaption");
+        let buckets = [];
+        let labels = [];
+
+        if (filterMonth === "all") {
+          capEl.textContent = `Volume par mois (${filterYear})`;
+          buckets = Array(12).fill(0);
+          labels = MONTHS;
+          scopedEntries.forEach(e => {
+            buckets[new Date(e.ts).getMonth()] += e.v;
+          });
+        } else {
+          const mIdx = Number(filterMonth);
+          const daysInMonth = new Date(filterYear, mIdx + 1, 0).getDate();
+          capEl.textContent = `Volume par jour (${MONTHS[mIdx]} ${filterYear})`;
+          buckets = Array(daysInMonth).fill(0);
+          labels = Array.from({ length: daysInMonth }, (_, i) => String(i + 1));
+          scopedEntries.forEach(e => {
+            const d = new Date(e.ts);
+            if (d.getMonth() === mIdx) buckets[d.getDate() - 1] += e.v;
+          });
+        }
+
+        const maxVal = Math.max(...buckets, 0.1);
+        barsEl.innerHTML = buckets.map((val, i) => {
+          const pct = Math.max(val > 0 ? 8 : 0, Math.round((val / maxVal) * 100));
+          const showLbl = filterMonth === "all" || (i + 1) % 5 === 0 || i === 0 || i === buckets.length - 1;
+          const valTxt = val >= 1 ? val.toFixed(1).replace(".", ",") : (val > 0 ? Math.round(val * 100) + "c" : "");
+          return `<div class="bar-col" title="${labels[i]} : ${val.toFixed(2)} L">
+            <div class="bar-val">${valTxt}</div>
+            <div class="bar" style="height:${pct}%"></div>
+            <div class="bar-lbl">${showLbl ? labels[i] : ""}</div>
+          </div>`;
+        }).join("");
+      }
+
       function render() {
-        const yr = new Date().getFullYear();
-        const yearList = entries.filter(e => new Date(e.ts).getFullYear() === yr);
-        const sum = yearList.reduce((a, b) => a + b.v, 0);
-        document.getElementById("yrTitle").textContent = "Total " + yr;
-        document.getElementById("totalL").textContent = sum.toFixed(1).replace(".", ",") + " L";
-        document.getElementById("totalP").textContent = Math.round(sum / 0.5) + " pintes de 50 cl";
+        syncYearOptions();
+
+        const nowYear = new Date().getFullYear();
+        const yearList = entries.filter(e => new Date(e.ts).getFullYear() === nowYear);
+        const sumNow = yearList.reduce((a, b) => a + b.v, 0);
+        document.getElementById("yrTitle").textContent = "Total " + nowYear;
+        document.getElementById("totalL").textContent = sumNow.toFixed(1).replace(".", ",") + " L";
+        document.getElementById("totalP").textContent = Math.round(sumNow / 0.5) + " pintes de 50 cl";
         document.getElementById("curType").textContent = selected;
 
         const tBox = document.getElementById("types");
@@ -131,20 +217,25 @@
 
         const last = entries[0];
         document.getElementById("lastTxt").textContent = last
-          ? Math.round(last.v * 100) + " cl " + last.t + " · " + new Date(last.ts).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })
+          ? Math.round(last.v * 100) + " cl " + last.t + " · " + new Date(last.ts).toLocaleString("fr-FR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })
           : "Aucun";
 
-        const totalV = entries.reduce((a, b) => a + b.v, 0);
+        const yearEntries = entries.filter(e => new Date(e.ts).getFullYear() === filterYear);
+        const scoped = filterMonth === "all"
+          ? yearEntries
+          : yearEntries.filter(e => new Date(e.ts).getMonth() === Number(filterMonth));
+
+        const totalV = scoped.reduce((a, b) => a + b.v, 0);
         const cnt = {};
-        entries.forEach(e => cnt[e.t] = (cnt[e.t] || 0) + 1);
+        scoped.forEach(e => { cnt[e.t] = (cnt[e.t] || 0) + 1; });
         const fav = Object.entries(cnt).sort((a, b) => b[1] - a[1])[0]?.[0] || "-";
         document.getElementById("stVol").textContent = totalV.toFixed(1).replace(".", ",") + " L";
-        document.getElementById("stMeta").textContent = entries.length + " verres · Favori : " + fav;
+        document.getElementById("stMeta").textContent = scoped.length + " verres · Favori : " + fav;
 
-        if (entries.length) {
+        if (scoped.length) {
           const days = ["Dim", "Lun", "Mar", "Mer", "Jeu", "Ven", "Sam"];
           const dc = {}, hc = {};
-          entries.forEach(e => {
+          scoped.forEach(e => {
             const d = new Date(e.ts);
             dc[days[d.getDay()]] = (dc[days[d.getDay()]] || 0) + 1;
             const h = Math.floor(d.getHours() / 2) * 2;
@@ -154,20 +245,40 @@
           const td = Object.entries(dc).sort((a, b) => b[1] - a[1])[0][0];
           const th = Object.entries(hc).sort((a, b) => b[1] - a[1])[0][0];
           document.getElementById("stFav").textContent = "Jour : " + td + " · Créneau : " + th;
+        } else {
+          document.getElementById("stFav").textContent = "Jour/créneau : -";
         }
 
+        renderChart(yearEntries);
+
         const hBox = document.getElementById("hist");
-        hBox.innerHTML = entries.slice(0, 30).map((e, i) =>
-          `<div class="item"><span>${Math.round(e.v * 100)} cl · ${e.t}</span><button type="button" data-del="${i}">✕</button></div>`
-        ).join("") || '<div class="muted">Vide</div>';
+        hBox.innerHTML = scoped.slice(0, 40).map(e => {
+          const dt = new Date(e.ts).toLocaleString("fr-FR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+          return `<div class="item"><span>${Math.round(e.v * 100)} cl · ${e.t} <small class="muted">(${dt})</small></span><button type="button" data-del="${e.ts}">✕</button></div>`;
+        }).join("") || '<div class="muted">Aucune entrée sur cette vue</div>';
+
         hBox.querySelectorAll("[data-del]").forEach(btn => {
           btn.addEventListener("click", () => {
-            entries.splice(Number(btn.dataset.del), 1);
-            save(entries);
-            render();
+            const ts = Number(btn.dataset.del);
+            const idx = entries.findIndex(x => x.ts === ts);
+            if (idx !== -1) {
+              entries.splice(idx, 1);
+              save(entries);
+              render();
+            }
           });
         });
       }
+
+      document.getElementById("selYear").addEventListener("change", (e) => {
+        filterYear = Number(e.target.value);
+        render();
+      });
+
+      document.getElementById("selMonth").addEventListener("change", (e) => {
+        filterMonth = e.target.value;
+        render();
+      });
 
       document.querySelectorAll("button.vol").forEach(btn => {
         btn.addEventListener("click", () => {
