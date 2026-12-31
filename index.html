@@ -3,599 +3,210 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <meta name="theme-color" content="#0f1115" />
   <title>BeerTrack</title>
   <style>
-    :root {
-      --bg: #0f1115;
-      --card: #181b22;
-      --card-2: #12141a;
-      --txt: #f3f4f6;
-      --muted: #9ca3af;
-      --accent: #f59e0b;
-      --accent-soft: rgba(245, 158, 11, 0.14);
-      --border: #2a2f3b;
-      --danger-bg: #2a1316;
-      --danger-bd: #7f1d1d;
-      --danger-txt: #fca5a5;
-    }
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    body {
-      margin: 0;
-      background: var(--bg);
-      color: var(--txt);
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      padding: 16px 16px 96px;
-    }
-    header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 14px;
-    }
-    h1 { margin: 0; font-size: 1.3rem; letter-spacing: -0.02em; }
-    .badge {
-      font-size: 0.78rem;
-      color: #d1fae5;
-      background: #10261e;
-      border: 1px solid #1f513e;
-      padding: 6px 10px;
-      border-radius: 999px;
-      font-weight: 600;
-    }
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 14px;
-      margin-bottom: 12px;
-    }
-    .sub { color: var(--muted); font-size: 0.86rem; }
-    .total {
-      font-size: 2.2rem;
-      font-weight: 800;
-      color: var(--accent);
-      margin-top: 4px;
-      line-height: 1.1;
-    }
-    .types {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-top: 8px;
-    }
-    button.chip {
-      background: var(--card-2);
-      color: var(--txt);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px 8px;
-      font-size: 0.92rem;
-      font-weight: 700;
-      cursor: pointer;
-      transition: transform 0.06s ease, border-color 0.12s ease, background 0.12s ease;
-    }
-    button.chip:active { transform: scale(0.97); }
-    button.chip.active {
-      border-color: var(--accent);
-      background: var(--accent-soft);
-      color: #fde68a;
-    }
-    button.chip.guinness.active {
-      background: #1f1a14;
-      border-color: #f59e0b;
-      color: #fef3c7;
-    }
-    .sizes {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      margin-top: 8px;
-    }
-    button.size {
-      background: var(--accent);
-      color: #111318;
-      border: 0;
-      border-radius: 14px;
-      padding: 16px 8px;
-      font-size: 1.05rem;
-      font-weight: 800;
-      cursor: pointer;
-      transition: transform 0.06s ease, filter 0.12s ease;
-    }
-    button.size:active { transform: scale(0.97); filter: brightness(0.94); }
-    button.size small {
-      display: block;
-      font-size: 0.78rem;
-      font-weight: 600;
-      opacity: 0.82;
-      margin-top: 2px;
-    }
-    .row { display: flex; gap: 8px; flex-wrap: wrap; }
-    .btn-sec {
-      background: var(--card-2);
-      color: var(--txt);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px 12px;
-      font-size: 0.88rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .btn-sec:active { transform: scale(0.98); }
-    .danger {
-      color: var(--danger-txt);
-      border-color: var(--danger-bd);
-      background: var(--danger-bg);
-    }
-    .stats-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-top: 10px;
-    }
-    .kpi {
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px;
-    }
-    .kpi strong { display: block; font-size: 1.15rem; color: var(--txt); margin-top: 2px; }
-    .bars {
-      display: flex;
-      align-items: flex-end;
-      gap: 6px;
-      height: 124px;
-      padding-top: 14px;
-    }
-    .bar-wrap {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      height: 100%;
-      justify-content: flex-end;
-    }
-    .bar {
-      width: 100%;
-      background: var(--accent);
-      border-radius: 6px 6px 0 0;
-      min-height: 2px;
-    }
-    .bar-lbl {
-      font-size: 0.72rem;
-      color: var(--muted);
-      margin-top: 5px;
-    }
-    .list-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 10px 0;
-      border-bottom: 1px solid var(--border);
-      gap: 8px;
-    }
-    .list-item:last-child { border-bottom: 0; }
-    .toast {
-      position: fixed;
-      left: 16px;
-      right: 16px;
-      bottom: 78px;
-      background: #232733;
-      border: 1px solid var(--accent);
-      border-radius: 14px;
-      padding: 10px 12px;
-      display: none;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
-      z-index: 30;
-    }
-    nav {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      background: #12141a;
-      border-top: 1px solid var(--border);
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      padding: 8px;
-      gap: 8px;
-      z-index: 20;
-    }
-    nav button {
-      background: transparent;
-      color: var(--muted);
-      border: 0;
-      padding: 11px;
-      border-radius: 12px;
-      font-size: 0.95rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    nav button.active {
-      background: var(--card);
-      color: var(--accent);
-    }
-    dialog {
-      background: var(--card);
-      color: var(--txt);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 16px;
-      width: min(92vw, 390px);
-    }
-    dialog::backdrop { background: rgba(0, 0, 0, 0.65); }
-    label { display: block; font-size: 0.84rem; color: var(--muted); margin-top: 10px; }
-    input, select {
-      width: 100%;
-      margin-top: 4px;
-      padding: 10px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--card-2);
-      color: var(--txt);
-      font-size: 0.95rem;
-    }
-    .empty { color: var(--muted); font-size: 0.9rem; padding: 8px 0; }
+    body{margin:0;background:#0f1115;color:#f3f4f6;font-family:system-ui,sans-serif;padding:16px 16px 84px}
+    .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+    .badge{background:#10261e;color:#a7f3d0;border:1px solid #1f513e;padding:6px 10px;border-radius:999px;font-size:12px}
+    .card{background:#181b22;border:1px solid #2a2f3b;border-radius:14px;padding:14px;margin-bottom:12px}
+    .big{font-size:36px;font-weight:800;color:#f59e0b}
+    .muted{color:#9ca3af;font-size:14px}
+    .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+    button{border:1px solid #2a2f3b;border-radius:12px;background:#12141a;color:#f3f4f6;padding:12px 8px;font-weight:700;cursor:pointer}
+    button.active{border-color:#f59e0b;background:#2a2111;color:#fde68a}
+    button.vol{background:#f59e0b;color:#111;border:0;padding:16px 8px;font-size:16px}
+    .row{display:flex;gap:8px;flex-wrap:wrap}
+    .item{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #2a2f3b}
+    nav{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px;background:#12141a;border-top:1px solid #2a2f3b}
+    #err{display:none;background:#3b1116;border:1px solid #991b1b;color:#fecaca;padding:10px;border-radius:10px;margin-bottom:12px;font-size:13px}
   </style>
 </head>
 <body>
-  <header>
-    <h1>🍺 BeerTrack</h1>
-    <span class="badge" id="storageBadge">Sauvegarde locale</span>
-  </header>
+  <div class="top">
+    <h2 style="margin:0;">🍺 BeerTrack</h2>
+    <span class="badge" id="status">Local OK</span>
+  </div>
+  <div id="err"></div>
 
-  <main id="view-add">
+  <div id="tab-add">
     <div class="card">
-      <div class="sub" id="yearLabel">Total annuel</div>
-      <div class="total" id="totalLiters">0,0 L</div>
-      <div class="sub" id="totalPints">soit 0 pinte de 50 cl</div>
+      <div class="muted" id="yrTitle">Total annuel</div>
+      <div class="big" id="totalL">0,0 L</div>
+      <div class="muted" id="totalP">0 pinte de 50 cl</div>
     </div>
 
     <div class="card">
-      <div class="row" style="justify-content: space-between; align-items: baseline;">
-        <span class="sub">1. Type de bière</span>
-        <strong id="selectedTypeLabel" style="color: var(--accent); font-size: 0.9rem;">Guinness</strong>
+      <div class="row" style="justify-content:space-between;">
+        <span class="muted">1. Type de bière</span>
+        <strong id="curType" style="color:#f59e0b;">Guinness</strong>
       </div>
-      <div class="types" id="typeList"></div>
+      <div class="grid3" id="types"></div>
 
-      <div class="sub" style="margin-top: 16px;">2. Touche le verre pour ajouter</div>
-      <div class="sizes">
-        <button type="button" class="size" onclick="addDrink(0.25)">25 cl<small>Demi</small></button>
-        <button type="button" class="size" onclick="addDrink(0.5)">50 cl<small>Pinte</small></button>
-        <button type="button" class="size" onclick="addDrink(1)">1 L<small>Litre</small></button>
+      <div class="muted" style="margin-top:14px;">2. Volume</div>
+      <div class="grid3">
+        <button type="button" class="vol" data-v="0.25">25 cl</button>
+        <button type="button" class="vol" data-v="0.5">50 cl</button>
+        <button type="button" class="vol" data-v="1">1 L</button>
       </div>
     </div>
 
-    <div class="row">
-      <button type="button" class="btn-sec" onclick="openModal()">+ Ajouter un oubli</button>
-      <button type="button" class="btn-sec" onclick="exportJson()">Exporter</button>
-      <button type="button" class="btn-sec" onclick="document.getElementById('importFile').click()">Importer</button>
-      <input type="file" id="importFile" accept="application/json" style="display:none;" onchange="importJson(event)" />
-    </div>
-
-    <div class="card" style="margin-top: 12px;">
-      <div class="sub">Dernier ajout</div>
-      <div id="lastEntry" style="margin-top: 6px; font-weight: 600;">Aucune bière enregistrée pour le moment.</div>
-    </div>
-  </main>
-
-  <main id="view-stats" style="display: none;">
-    <div class="card">
-      <div class="row" style="justify-content: space-between; align-items: center;">
-        <strong>Statistiques</strong>
-        <select id="periodSelect" style="width: auto;" onchange="render()">
-          <option value="year">Année</option>
-          <option value="month">Mois</option>
-          <option value="week">7 jours</option>
-        </select>
-      </div>
-
-      <div class="stats-grid">
-        <div class="kpi">
-          <span class="sub">Volume</span>
-          <strong id="statVolume">0,0 L</strong>
-        </div>
-        <div class="kpi">
-          <span class="sub">Verres / Favori</span>
-          <strong id="statMeta">0 · -</strong>
-        </div>
-      </div>
-
-      <div class="bars" id="bars"></div>
+    <div class="row" style="margin-bottom:12px;">
+      <button type="button" id="undoBtn">Annuler dernier</button>
+      <button type="button" id="exportBtn">Exporter JSON</button>
     </div>
 
     <div class="card">
-      <strong>Moment préféré</strong>
-      <div class="sub" id="favMoment" style="margin-top: 6px;">Pas encore assez de données</div>
+      <div class="muted">Dernier ajout</div>
+      <div id="lastTxt" style="margin-top:6px;">Aucun</div>
     </div>
-
-    <div class="card">
-      <strong>Répartition par type</strong>
-      <div id="typeBreakdown" style="margin-top: 8px;"></div>
-    </div>
-
-    <div class="card">
-      <div class="row" style="justify-content: space-between; align-items: center;">
-        <strong>Historique</strong>
-        <button type="button" class="btn-sec danger" style="padding: 6px 10px; font-size: 0.78rem;" onclick="clearAll()">Tout effacer</button>
-      </div>
-      <div id="historyList" style="margin-top: 6px;"></div>
-    </div>
-  </main>
-
-  <div class="toast" id="toast">
-    <span id="toastText">Ajouté</span>
-    <button type="button" class="btn-sec" style="padding: 7px 10px;" onclick="undoLast()">Annuler</button>
   </div>
 
-  <dialog id="entryModal">
-    <form method="dialog" onsubmit="saveModal(event)">
-      <strong id="modalTitle">Ajouter un oubli</strong>
-      <input type="hidden" id="editId" />
-
-      <label for="mType">Type</label>
-      <select id="mType"></select>
-
-      <label for="mVolume">Volume</label>
-      <select id="mVolume">
-        <option value="0.25">25 cl (Demi)</option>
-        <option value="0.5">50 cl (Pinte)</option>
-        <option value="1">1 L (Litre)</option>
-      </select>
-
-      <label for="mDate">Date et heure</label>
-      <input type="datetime-local" id="mDate" required />
-
-      <div class="row" style="margin-top: 14px; justify-content: flex-end;">
-        <button type="button" class="btn-sec" onclick="closeModal()">Annuler</button>
-        <button type="submit" class="size" style="padding: 10px 14px; font-size: 0.92rem;">Enregistrer</button>
-      </div>
-    </form>
-  </dialog>
+  <div id="tab-stats" style="display:none;">
+    <div class="card">
+      <strong>Statistiques</strong>
+      <div class="big" id="stVol" style="margin-top:8px;">0,0 L</div>
+      <div class="muted" id="stMeta">0 verres · Favori : -</div>
+      <div class="muted" id="stFav" style="margin-top:6px;">Jour/créneau : -</div>
+    </div>
+    <div class="card">
+      <strong>Historique</strong>
+      <div id="hist"></div>
+    </div>
+  </div>
 
   <nav>
-    <button type="button" id="nav-add" class="active" onclick="switchTab('add')">➕ Ajouter</button>
-    <button type="button" id="nav-stats" onclick="switchTab('stats')">📊 Stats</button>
+    <button type="button" id="btnAdd" class="active">➕ Ajouter</button>
+    <button type="button" id="btnStats">📊 Stats</button>
   </nav>
 
   <script>
-    const TYPES = ["Guinness", "Blonde", "IPA", "Blanche", "Ambrée", "Fruitée"];
-    const STORAGE_KEY = "beertrack_local_entries_v1";
-    const memoryFallback = [];
-    let entries = loadEntries();
-    let selectedType = TYPES[0];
-    let lastAddedId = null;
-    let toastTimer = null;
+    (function () {
+      const TYPES = ["Guinness", "Blonde", "IPA", "Blanche", "Ambrée", "Fruitée"];
+      const KEY = "beertrack_v2";
+      let mem = [];
+      let selected = TYPES[0];
 
-    function loadEntries() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        const parsed = raw ? JSON.parse(raw) : [];
-        return Array.isArray(parsed) ? parsed : [];
-      } catch (_) {
-        document.getElementById("storageBadge").textContent = "Mémoire temporaire";
-        return memoryFallback;
+      function showErr(msg) {
+        const el = document.getElementById("err");
+        el.style.display = "block";
+        el.textContent = "Erreur : " + msg;
       }
-    }
+      window.onerror = function (m) { showErr(m); };
 
-    function saveEntries() {
-      entries.sort((a, b) => b.ts - a.ts);
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
-        document.getElementById("storageBadge").textContent = "Sauvegarde locale";
-      } catch (_) {
-        memoryFallback.length = 0;
-        memoryFallback.push(...entries);
-        document.getElementById("storageBadge").textContent = "Mémoire temporaire";
-      }
-    }
-
-    function makeId() {
-      if (window.crypto && typeof crypto.randomUUID === "function") return crypto.randomUUID();
-      return String(Date.now()) + "-" + Math.random().toString(36).slice(2, 8);
-    }
-
-    function toLocalInput(ts) {
-      const d = new Date(ts);
-      d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
-      return d.toISOString().slice(0, 16);
-    }
-
-    function formatCl(liters) {
-      return liters === 1 ? "1 L" : `${Math.round(liters * 100)} cl`;
-    }
-
-    function addDrink(liters) {
-      const item = { id: makeId(), type: selectedType, liters, ts: Date.now() };
-      entries.unshift(item);
-      lastAddedId = item.id;
-      saveEntries();
-      showToast(`+${formatCl(liters)} ${selectedType}`);
-      render();
-    }
-
-    function undoLast() {
-      if (!lastAddedId) return;
-      entries = entries.filter((e) => e.id !== lastAddedId);
-      lastAddedId = null;
-      saveEntries();
-      hideToast();
-      render();
-    }
-
-    function showToast(msg) {
-      const toast = document.getElementById("toast");
-      document.getElementById("toastText").textContent = msg;
-      toast.style.display = "flex";
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(hideToast, 4000);
-    }
-
-    function hideToast() {
-      document.getElementById("toast").style.display = "none";
-    }
-
-    function switchTab(tab) {
-      document.getElementById("view-add").style.display = tab === "add" ? "" : "none";
-      document.getElementById("view-stats").style.display = tab === "stats" ? "" : "none";
-      document.getElementById("nav-add").classList.toggle("active", tab === "add");
-      document.getElementById("nav-stats").classList.toggle("active", tab === "stats");
-      render();
-    }
-
-    function openModal(id = null) {
-      const entry = id ? entries.find((e) => e.id === id) : null;
-      const dialog = document.getElementById("entryModal");
-      const sel = document.getElementById("mType");
-      sel.innerHTML = TYPES.map((t) => `<option value="${t}" ${entry && entry.type === t ? "selected" : ""}>${t}</option>`).join("");
-      document.getElementById("modalTitle").textContent = entry ? "Modifier l'entrée" : "Ajouter un oubli";
-      document.getElementById("editId").value = entry ? entry.id : "";
-      document.getElementById("mVolume").value = entry ? String(entry.liters) : "0.5";
-      document.getElementById("mDate").value = toLocalInput(entry ? entry.ts : Date.now());
-      if (typeof dialog.showModal === "function") {
-        dialog.showModal();
-      } else {
-        dialog.setAttribute("open", "");
-      }
-    }
-
-    function closeModal() {
-      const dialog = document.getElementById("entryModal");
-      if (typeof dialog.close === "function") dialog.close();
-      dialog.removeAttribute("open");
-    }
-
-    function saveModal(e) {
-      e.preventDefault();
-      const id = document.getElementById("editId").value;
-      const type = document.getElementById("mType").value;
-      const liters = parseFloat(document.getElementById("mVolume").value);
-      const ts = new Date(document.getElementById("mDate").value).getTime();
-      if (!Number.isFinite(ts)) return;
-
-      if (id) {
-        entries = entries.map((x) => (x.id === id ? { ...x, type, liters, ts } : x));
-      } else {
-        entries.unshift({ id: makeId(), type, liters, ts });
-      }
-      saveEntries();
-      closeModal();
-      render();
-    }
-
-    function deleteEntry(id) {
-      entries = entries.filter((e) => e.id !== id);
-      if (lastAddedId === id) lastAddedId = null;
-      saveEntries();
-      render();
-    }
-
-    function clearAll() {
-      if (!entries.length) return;
-      if (!confirm("Effacer tout l'historique local ?")) return;
-      entries = [];
-      lastAddedId = null;
-      saveEntries();
-      render();
-    }
-
-    function exportJson() {
-      const blob = new Blob([JSON.stringify(entries, null, 2)], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `beertrack-${new Date().toISOString().slice(0, 10)}.json`;
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-    }
-
-    function importJson(ev) {
-      const file = ev.target.files && ev.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
+      function load() {
         try {
-          const data = JSON.parse(String(reader.result || "[]"));
-          if (!Array.isArray(data)) return;
-          const valid = data.filter((x) => x && TYPES.includes(x.type) && typeof x.liters === "number" && typeof x.ts === "number");
-          entries = valid.map((x) => ({ id: x.id || makeId(), type: x.type, liters: x.liters, ts: x.ts }));
-          saveEntries();
-          render();
-          showToast(`${entries.length} entrées importées`);
-        } catch (_) {
-          showToast("Fichier JSON invalide");
+          const d = JSON.parse(localStorage.getItem(KEY) || "[]");
+          return Array.isArray(d) ? d : [];
+        } catch (e) {
+          document.getElementById("status").textContent = "Mémoire";
+          return mem;
         }
-      };
-      reader.readAsText(file);
-      ev.target.value = "";
-    }
+      }
+      function save(list) {
+        mem = list.slice();
+        try { localStorage.setItem(KEY, JSON.stringify(list)); } catch (e) {}
+      }
 
-    function render() {
-      const now = new Date();
-      const yr = now.getFullYear();
+      let entries = load();
 
-      document.getElementById("yearLabel").textContent = `Total ${yr}`;
-      const yearEntries = entries.filter((e) => new Date(e.ts).getFullYear() === yr);
-      const sumYr = yearEntries.reduce((s, e) => s + e.liters, 0);
-      const pints = Math.round(sumYr / 0.5);
-      document.getElementById("totalLiters").textContent = `${sumYr.toFixed(1).replace(".", ",")} L`;
-      document.getElementById("totalPints").textContent = `soit ${pints} ${pints > 1 ? "pintes" : "pinte"} de 50 cl`;
+      function render() {
+        const yr = new Date().getFullYear();
+        const yearList = entries.filter(e => new Date(e.ts).getFullYear() === yr);
+        const sum = yearList.reduce((a, b) => a + b.v, 0);
+        document.getElementById("yrTitle").textContent = "Total " + yr;
+        document.getElementById("totalL").textContent = sum.toFixed(1).replace(".", ",") + " L";
+        document.getElementById("totalP").textContent = Math.round(sum / 0.5) + " pintes de 50 cl";
+        document.getElementById("curType").textContent = selected;
 
-      document.getElementById("selectedTypeLabel").textContent = selectedType;
-      const typeList = document.getElementById("typeList");
-      typeList.innerHTML = "";
-      TYPES.forEach((t) => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = `chip ${t === "Guinness" ? "guinness " : ""}${t === selectedType ? "active" : ""}`;
-        btn.textContent = t;
-        btn.onclick = () => {
-          selectedType = t;
+        const tBox = document.getElementById("types");
+        tBox.innerHTML = "";
+        TYPES.forEach(t => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.textContent = t;
+          if (t === selected) b.className = "active";
+          b.addEventListener("click", () => { selected = t; render(); });
+          tBox.appendChild(b);
+        });
+
+        const last = entries[0];
+        document.getElementById("lastTxt").textContent = last
+          ? Math.round(last.v * 100) + " cl " + last.t + " · " + new Date(last.ts).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })
+          : "Aucun";
+
+        const totalV = entries.reduce((a, b) => a + b.v, 0);
+        const cnt = {};
+        entries.forEach(e => cnt[e.t] = (cnt[e.t] || 0) + 1);
+        const fav = Object.entries(cnt).sort((a, b) => b[1] - a[1])[0]?.[0] || "-";
+        document.getElementById("stVol").textContent = totalV.toFixed(1).replace(".", ",") + " L";
+        document.getElementById("stMeta").textContent = entries.length + " verres · Favori : " + fav;
+
+        if (entries.length) {
+          const days = ["Dim", "Lun", "Mar", "Mer", "Jeu", "Ven", "Sam"];
+          const dc = {}, hc = {};
+          entries.forEach(e => {
+            const d = new Date(e.ts);
+            dc[days[d.getDay()]] = (dc[days[d.getDay()]] || 0) + 1;
+            const h = Math.floor(d.getHours() / 2) * 2;
+            const slot = h + "h-" + ((h + 2) % 24) + "h";
+            hc[slot] = (hc[slot] || 0) + 1;
+          });
+          const td = Object.entries(dc).sort((a, b) => b[1] - a[1])[0][0];
+          const th = Object.entries(hc).sort((a, b) => b[1] - a[1])[0][0];
+          document.getElementById("stFav").textContent = "Jour : " + td + " · Créneau : " + th;
+        }
+
+        const hBox = document.getElementById("hist");
+        hBox.innerHTML = entries.slice(0, 30).map((e, i) =>
+          `<div class="item"><span>${Math.round(e.v * 100)} cl · ${e.t}</span><button type="button" data-del="${i}">✕</button></div>`
+        ).join("") || '<div class="muted">Vide</div>';
+        hBox.querySelectorAll("[data-del]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            entries.splice(Number(btn.dataset.del), 1);
+            save(entries);
+            render();
+          });
+        });
+      }
+
+      document.querySelectorAll("button.vol").forEach(btn => {
+        btn.addEventListener("click", () => {
+          entries.unshift({ t: selected, v: Number(btn.dataset.v), ts: Date.now() });
+          save(entries);
           render();
-        };
-        typeList.appendChild(btn);
+        });
       });
 
-      const last = entries[0];
-      document.getElementById("lastEntry").textContent = last
-        ? `${formatCl(last.liters)} ${last.type} — ${new Date(last.ts).toLocaleString("fr-FR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}`
-        : "Aucune bière enregistrée pour le moment.";
-
-      const period = document.getElementById("periodSelect").value;
-      const cutoff = period === "week"
-        ? Date.now() - 7 * 864e5
-        : period === "month"
-          ? new Date(yr, now.getMonth(), 1).getTime()
-          : new Date(yr, 0, 1).getTime();
-
-      const filtered = entries.filter((e) => e.ts >= cutoff);
-      const pSum = filtered.reduce((s, e) => s + e.liters, 0);
-      const counts = {};
-      filtered.forEach((e) => { counts[e.type] = (counts[e.type] || 0) + 1; });
-      const favType = Object.entries(counts).sort((a, b) => b[1] - a[1])[0]?.[0] || "-";
-
-      document.getElementById("statVolume").textContent = `${pSum.toFixed(1).replace(".", ",")} L`;
-      document.getElementById("statMeta").textContent = `${filtered.length} · ${favType}`;
-
-      const bars = document.getElementById("bars");
-      const buckets = period === "year" ? Array(12).fill(0) : Array(7).fill(0);
-      filtered.forEach((e) => {
-        const d = new Date(e.ts);
-        if (period === "year") buckets[d.getMonth()] += e.liters;
-        else buckets[(d.getDay() + 6) % 7] += e.liters;
+      document.getElementById("undoBtn").addEventListener("click", () => {
+        entries.shift();
+        save(entries);
+        render();
       });
-      const maxB = Math.max(...buckets, 0.1);
-      const labels = period === "year"
-        ? ["J", "F", "M", "A", "M", "J", "J", "A", "S", "O", "N", "D"]
-        : ["L", "Ma", "Me", "J", "V", "S", "D"];
-      bars.innerHTML = buckets
-        .map((v, i) => `<div class="bar-wrap"><div class="bar" style="height:${Math.round((v / maxB) * 100)}%"></div><div class="bar-lbl">${labels[i]}</div></div>`)
-        .join("");
 
-      if (entries.length) {
-        const days = ["Dimanche", "Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi"];
-        con
+      document.getElementById("exportBtn").addEventListener("click", () => {
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(new Blob([JSON.stringify(entries, null, 2)], { type: "application/json" }));
+        a.download = "beertrack.json";
+        a.click();
+      });
+
+      document.getElementById("btnAdd").addEventListener("click", () => {
+        document.getElementById("tab-add").style.display = "";
+        document.getElementById("tab-stats").style.display = "none";
+        document.getElementById("btnAdd").classList.add("active");
+        document.getElementById("btnStats").classList.remove("active");
+      });
+
+      document.getElementById("btnStats").addEventListener("click", () => {
+        document.getElementById("tab-add").style.display = "none";
+        document.getElementById("tab-stats").style.display = "";
+        document.getElementById("btnStats").classList.add("active");
+        document.getElementById("btnAdd").classList.remove("active");
+        render();
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>
