@@ -1,333 +1,601 @@
-<!DOCTYPE html>
-<html lang="fr" class="dark">
+<!doctype html>
+<html lang="fr">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>BeerTrack</title>
-    <meta name="theme-color" content="#0f1115">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="BeerTrack">
-
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
-                    },
-                    colors: {
-                        app: {
-                            bg: '#0f1115',
-                            card: '#1a1d24',
-                            cardHover: '#222630',
-                            border: '#272b36',
-                            accent: '#f59e0b',
-                            accentHover: '#d97706',
-                            cream: '#f5ead6'
-                        }
-                    }
-                }
-            }
-        }
-    </script>
-
-    <!-- Google Font Inter -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-
-    <!-- Chart.js CDN -->
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-
-    <style>
-        body {
-            background-color: #0f1115;
-            color: #f3f4f6;
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-            -webkit-tap-highlight-color: transparent;
-            overscroll-behavior-y: none;
-        }
-
-        /* Animations fluides */
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(6px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-        .animate-fade-in {
-            animation: fadeIn 0.25s ease-out forwards;
-        }
-
-        @keyframes pulseTap {
-            0% { transform: scale(1); }
-            50% { transform: scale(0.95); }
-            100% { transform: scale(1); }
-        }
-        .tap-feedback:active {
-            transform: scale(0.96);
-            transition: transform 0.08s ease;
-        }
-
-        /* Masquer la barre de défilement tout en gardant le scroll */
-        .no-scrollbar::-webkit-scrollbar {
-            display: none;
-        }
-        .no-scrollbar {
-            -ms-overflow-style: none;
-            scrollbar-width: none;
-        }
-
-        /* Style inputs date/time en dark mode */
-        input[type="date"]::-webkit-calendar-picker-indicator,
-        input[type="time"]::-webkit-calendar-picker-indicator {
-            filter: invert(0.85) sepia(0.2) saturate(2) hue-rotate(5deg);
-            cursor: pointer;
-        }
-
-        /* Safe area pour les téléphones récents */
-        .pb-safe {
-            padding-bottom: max(1rem, env(safe-area-inset-bottom));
-        }
-    </style>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="theme-color" content="#0f1115" />
+  <title>BeerTrack</title>
+  <style>
+    :root {
+      --bg: #0f1115;
+      --card: #181b22;
+      --card-2: #12141a;
+      --txt: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #f59e0b;
+      --accent-soft: rgba(245, 158, 11, 0.14);
+      --border: #2a2f3b;
+      --danger-bg: #2a1316;
+      --danger-bd: #7f1d1d;
+      --danger-txt: #fca5a5;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--txt);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      padding: 16px 16px 96px;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    h1 { margin: 0; font-size: 1.3rem; letter-spacing: -0.02em; }
+    .badge {
+      font-size: 0.78rem;
+      color: #d1fae5;
+      background: #10261e;
+      border: 1px solid #1f513e;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .sub { color: var(--muted); font-size: 0.86rem; }
+    .total {
+      font-size: 2.2rem;
+      font-weight: 800;
+      color: var(--accent);
+      margin-top: 4px;
+      line-height: 1.1;
+    }
+    .types {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 8px;
+    }
+    button.chip {
+      background: var(--card-2);
+      color: var(--txt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 8px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.06s ease, border-color 0.12s ease, background 0.12s ease;
+    }
+    button.chip:active { transform: scale(0.97); }
+    button.chip.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: #fde68a;
+    }
+    button.chip.guinness.active {
+      background: #1f1a14;
+      border-color: #f59e0b;
+      color: #fef3c7;
+    }
+    .sizes {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 8px;
+    }
+    button.size {
+      background: var(--accent);
+      color: #111318;
+      border: 0;
+      border-radius: 14px;
+      padding: 16px 8px;
+      font-size: 1.05rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.06s ease, filter 0.12s ease;
+    }
+    button.size:active { transform: scale(0.97); filter: brightness(0.94); }
+    button.size small {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      opacity: 0.82;
+      margin-top: 2px;
+    }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn-sec {
+      background: var(--card-2);
+      color: var(--txt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-sec:active { transform: scale(0.98); }
+    .danger {
+      color: var(--danger-txt);
+      border-color: var(--danger-bd);
+      background: var(--danger-bg);
+    }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .kpi {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+    }
+    .kpi strong { display: block; font-size: 1.15rem; color: var(--txt); margin-top: 2px; }
+    .bars {
+      display: flex;
+      align-items: flex-end;
+      gap: 6px;
+      height: 124px;
+      padding-top: 14px;
+    }
+    .bar-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      height: 100%;
+      justify-content: flex-end;
+    }
+    .bar {
+      width: 100%;
+      background: var(--accent);
+      border-radius: 6px 6px 0 0;
+      min-height: 2px;
+    }
+    .bar-lbl {
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-top: 5px;
+    }
+    .list-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      gap: 8px;
+    }
+    .list-item:last-child { border-bottom: 0; }
+    .toast {
+      position: fixed;
+      left: 16px;
+      right: 16px;
+      bottom: 78px;
+      background: #232733;
+      border: 1px solid var(--accent);
+      border-radius: 14px;
+      padding: 10px 12px;
+      display: none;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+      z-index: 30;
+    }
+    nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #12141a;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      padding: 8px;
+      gap: 8px;
+      z-index: 20;
+    }
+    nav button {
+      background: transparent;
+      color: var(--muted);
+      border: 0;
+      padding: 11px;
+      border-radius: 12px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    nav button.active {
+      background: var(--card);
+      color: var(--accent);
+    }
+    dialog {
+      background: var(--card);
+      color: var(--txt);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      width: min(92vw, 390px);
+    }
+    dialog::backdrop { background: rgba(0, 0, 0, 0.65); }
+    label { display: block; font-size: 0.84rem; color: var(--muted); margin-top: 10px; }
+    input, select {
+      width: 100%;
+      margin-top: 4px;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--txt);
+      font-size: 0.95rem;
+    }
+    .empty { color: var(--muted); font-size: 0.9rem; padding: 8px 0; }
+  </style>
 </head>
-<body class="min-h-screen flex flex-col items-center justify-between bg-[#0f1115] text-gray-100 select-none">
+<body>
+  <header>
+    <h1>🍺 BeerTrack</h1>
+    <span class="badge" id="storageBadge">Sauvegarde locale</span>
+  </header>
 
-    <!-- Conteneur mobile-first centré -->
-    <div class="w-full max-w-md min-h-screen flex flex-col relative pb-24">
-
-        <!-- EN-TÊTE -->
-        <header class="sticky top-0 z-30 bg-[#0f1115]/90 backdrop-blur-md px-5 py-4 flex items-center justify-between border-b border-[#272b36]/60">
-            <div class="flex items-center gap-2.5">
-                <div class="w-8 h-8 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400">
-                    <!-- Icône Chope minimaliste -->
-                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M17 11h1a3 3 0 0 1 0 6h-1"></path>
-                        <path d="M9 12v6"></path>
-                        <path d="M13 12v6"></path>
-                        <path d="M14 7.5c-1 0-1.44.5-3 .5s-2-.5-3-.5-1.72.5-2.5.5a2.5 2.5 0 0 1 0-5c.78 0 1.57.5 2.5.5S9.44 2 11 2s2 1.5 3 1.5 1.72-.5 2.5-.5a2.5 2.5 0 0 1 0 5c-.78 0-1.5-.5-2.5-.5Z"></path>
-                        <path d="M5 8v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V8"></path>
-                    </svg>
-                </div>
-                <span class="text-lg font-bold tracking-tight text-white">BeerTrack</span>
-            </div>
-
-            <!-- Indicateur de synchronisation -->
-            <div id="sync-status" class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#1a1d24] border border-[#272b36] text-xs font-medium text-gray-400 transition-colors">
-                <span id="sync-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
-                <span id="sync-text">Connexion…</span>
-            </div>
-        </header>
-
-        <!-- CONTENU PRINCIPAL -->
-        <main class="flex-1 px-4 pt-5 pb-6">
-
-            <!-- ==================== ONGLET 1 : ACCUEIL / AJOUTER ==================== -->
-            <section id="view-add" class="space-y-6 animate-fade-in">
-
-                <!-- Carte Compteur Annuel -->
-                <div class="bg-[#1a1d24] border border-[#272b36] rounded-3xl p-6 text-center shadow-lg relative overflow-hidden">
-                    <div class="absolute -top-12 -right-12 w-32 h-32 bg-amber-500/5 rounded-full blur-2xl pointer-events-none"></div>
-                    <p class="text-xs font-semibold uppercase tracking-widest text-gray-400 mb-1">
-                        Total <span id="home-year">2026</span>
-                    </p>
-                    <div class="flex items-baseline justify-center gap-1.5">
-                        <span id="home-total-liters" class="text-5xl font-extrabold tracking-tight text-white">0,0</span>
-                        <span class="text-2xl font-bold text-amber-500">L</span>
-                    </div>
-                    <p id="home-pints-equiv" class="text-sm text-gray-400 mt-1.5">
-                        soit 0 pinte de 50 cl
-                    </p>
-                </div>
-
-                <!-- Étape 1 : Choix du type de bière -->
-                <div>
-                    <div class="flex items-center justify-between mb-3 px-1">
-                        <h2 class="text-xs font-semibold uppercase tracking-wider text-gray-400">1. Type de bière</h2>
-                        <span id="selected-type-label" class="text-xs font-medium text-amber-400">Blonde</span>
-                    </div>
-                    <div id="beer-types-grid" class="grid grid-cols-2 gap-2.5">
-                        <!-- Injecté par JS -->
-                    </div>
-                </div>
-
-                <!-- Étape 2 : Choix du volume (Ajout immédiat) -->
-                <div>
-                    <h2 class="text-xs font-semibold uppercase tracking-wider text-gray-400 mb-3 px-1">2. Touche le volume pour ajouter</h2>
-                    <div class="grid grid-cols-3 gap-3">
-                        <button onclick="quickAdd(25)" class="tap-feedback group bg-[#1a1d24] hover:bg-[#222630] active:bg-amber-500/15 border border-[#272b36] hover:border-amber-500/50 rounded-2xl py-5 px-2 flex flex-col items-center justify-center gap-1.5 transition-all shadow-md">
-                            <svg class="w-6 h-6 text-amber-500/80 group-hover:text-amber-400 transition-colors" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <path d="M8 21h8a2 2 0 0 0 2-2V9H6v10a2 2 0 0 0 2 2Z"></path>
-                                <path d="M6 9c0-1.5 1-2 2-2s1.5.5 2 .5 1.5-.5 2-.5 2 .5 2 .5 2-.5 2 2"></path>
-                            </svg>
-                            <span class="text-xl font-bold text-white">25 <span class="text-sm font-medium text-gray-400">cl</span></span>
-                            <span class="text-xs text-gray-500 font-medium">Demi</span>
-                        </button>
-
-                        <button onclick="quickAdd(50)" class="tap-feedback group bg-[#1a1d24] hover:bg-[#222630] active:bg-amber-500/15 border-2 border-amber-500/35 hover:border-amber-500 rounded-2xl py-5 px-2 flex flex-col items-center justify-center gap-1.5 transition-all shadow-md shadow-amber-950/20">
-                            <svg class="w-7 h-7 text-amber-400 transition-colors" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <path d="M7 21h9a2 2 0 0 0 2-2V7H5v12a2 2 0 0 0 2 2Z"></path>
-                                <path d="M18 10h2a2 2 0 0 1 0 4h-2"></path>
-                                <path d="M5 7c0-1.5 1.2-2 2.5-2S9.5 6 11.5 6 13.5 5 15.5 5 18 5.5 18 7"></path>
-                            </svg>
-                            <span class="text-xl font-bold text-white">50 <span class="text-sm font-medium text-amber-400">cl</span></span>
-                            <span class="text-xs text-amber-500/80 font-medium">Pinte</span>
-                        </button>
-
-                        <button onclick="quickAdd(100)" class="tap-feedback group bg-[#1a1d24] hover:bg-[#222630] active:bg-amber-500/15 border border-[#272b36] hover:border-amber-500/50 rounded-2xl py-5 px-2 flex flex-col items-center justify-center gap-1.5 transition-all shadow-md">
-                            <svg class="w-8 h-8 text-amber-500/80 group-hover:text-amber-400 transition-colors" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <path d="M5 21h10a2 2 0 0 0 2-2V5H3v14a2 2 0 0 0 2 2Z"></path>
-                                <path d="M17 8h2.5a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H17"></path>
-                                <path d="M3 5c0-1.2 1.2-2 2.5-2S8 4 10 4s2.5-1 4.5-1S17 3.8 17 5"></path>
-                            </svg>
-                            <span class="text-xl font-bold text-white">1 <span class="text-sm font-medium text-gray-400">L</span></span>
-                            <span class="text-xs text-gray-500 font-medium">Litre</span>
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Bouton Ajouter un oubli -->
-                <div class="pt-1 flex justify-center">
-                    <button onclick="openEntryModal(null)" class="tap-feedback flex items-center gap-1.5 text-sm font-medium text-gray-400 hover:text-amber-400 py-2 px-4 rounded-xl hover:bg-[#1a1d24] transition-colors">
-                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <circle cx="12" cy="12" r="10"></circle>
-                            <path d="M12 8v8M8 12h8"></path>
-                        </svg>
-                        Ajouter un oubli
-                    </button>
-                </div>
-
-                <!-- Dernière consommation -->
-                <div id="last-entry-card" class="bg-[#1a1d24]/70 border border-[#272b36]/80 rounded-2xl px-4 py-3 flex items-center justify-between text-xs text-gray-400">
-                    <span>Aucune bière enregistrée pour le moment.</span>
-                </div>
-            </section>
-
-
-            <!-- ==================== ONGLET 2 : STATS & HISTORIQUE ==================== -->
-            <section id="view-stats" class="hidden space-y-5 animate-fade-in">
-
-                <!-- Sélecteur d'année & Période -->
-                <div class="flex items-center justify-between gap-3">
-                    <div class="relative">
-                        <select id="stats-year-select" onchange="onStatsFilterChange()" class="appearance-none bg-[#1a1d24] border border-[#272b36] text-white text-sm font-semibold rounded-xl pl-3.5 pr-8 py-2 focus:outline-none focus:border-amber-500 cursor-pointer">
-                            <!-- Rempli dynamiquement -->
-                        </select>
-                        <svg class="w-4 h-4 text-gray-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path d="m6 9 6 6 6-6"></path>
-                        </svg>
-                    </div>
-
-                    <div class="flex bg-[#1a1d24] border border-[#272b36] rounded-xl p-1 text-xs font-medium">
-                        <button onclick="setPeriod('week')" id="period-week" class="px-3 py-1.5 rounded-lg transition-colors text-gray-400">Sem.</button>
-                        <button onclick="setPeriod('month')" id="period-month" class="px-3 py-1.5 rounded-lg transition-colors text-gray-400">Mois</button>
-                        <button onclick="setPeriod('year')" id="period-year" class="px-3 py-1.5 rounded-lg transition-colors bg-amber-500 text-black font-semibold">Année</button>
-                    </div>
-                </div>
-
-                <!-- Cartes de résumé -->
-                <div class="grid grid-cols-3 gap-2.5">
-                    <div class="bg-[#1a1d24] border border-[#272b36] rounded-2xl p-3.5">
-                        <p class="text-[11px] text-gray-400 uppercase tracking-wide mb-1">Volume</p>
-                        <p id="stat-volume" class="text-lg font-bold text-white leading-tight">0 L</p>
-                    </div>
-                    <div class="bg-[#1a1d24] border border-[#272b36] rounded-2xl p-3.5">
-                        <p class="text-[11px] text-gray-400 uppercase tracking-wide mb-1">Verres</p>
-                        <p id="stat-count" class="text-lg font-bold text-white leading-tight">0</p>
-                    </div>
-                    <div class="bg-[#1a1d24] border border-[#272b36] rounded-2xl p-3.5">
-                        <p class="text-[11px] text-gray-400 uppercase tracking-wide mb-1">Favori</p>
-                        <p id="stat-fav-type" class="text-sm font-bold text-amber-400 truncate leading-tight mt-0.5">—</p>
-                    </div>
-                </div>
-
-                <!-- Graphique en barres -->
-                <div class="bg-[#1a1d24] border border-[#272b36] rounded-2xl p-4">
-                    <div class="flex items-center justify-between mb-3">
-                        <h3 class="text-xs font-semibold uppercase tracking-wider text-gray-400">Volumes consommés</h3>
-                        <span id="chart-subtitle" class="text-[11px] text-gray-500">En litres</span>
-                    </div>
-                    <div class="h-44 w-full relative">
-                        <canvas id="volumes-chart"></canvas>
-                    </div>
-                </div>
-
-                <!-- Répartition par type -->
-                <div class="bg-[#1a1d24] border border-[#272b36] rounded-2xl p-4 space-y-3">
-                    <h3 class="text-xs font-semibold uppercase tracking-wider text-gray-400">Répartition par type</h3>
-                    <div id="type-breakdown-list" class="space-y-2.5 text-xs">
-                        <!-- Injecté par JS -->
-                    </div>
-                </div>
-
-                <!-- Moment préféré de consommation -->
-                <div class="bg-[#1a1d24] border border-[#272b36] rounded-2xl p-4">
-                    <h3 class="text-xs font-semibold uppercase tracking-wider text-gray-400 mb-3">Moment préféré</h3>
-                    <div class="grid grid-cols-2 gap-3">
-                        <div class="bg-[#0f1115] border border-[#272b36]/70 rounded-xl p-3">
-                            <p class="text-[11px] text-gray-500 mb-0.5">Jour favori</p>
-                            <p id="stat-fav-day" class="text-sm font-semibold text-white">—</p>
-                        </div>
-                        <div class="bg-[#0f1115] border border-[#272b36]/70 rounded-xl p-3">
-                            <p class="text-[11px] text-gray-500 mb-0.5">Créneau favori</p>
-                            <p id="stat-fav-hour" class="text-sm font-semibold text-white">—</p>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Historique -->
-                <div class="bg-[#1a1d24] border border-[#272b36] rounded-2xl p-4">
-                    <div class="flex items-center justify-between mb-3">
-                        <h3 class="text-xs font-semibold uppercase tracking-wider text-gray-400">Historique</h3>
-                        <button onclick="openEntryModal(null)" class="text-xs font-medium text-amber-400 hover:text-amber-300">+ Ajouter</button>
-                    </div>
-                    <div id="history-list" class="divide-y divide-[#272b36]/70">
-                        <!-- Injecté par JS -->
-                    </div>
-                </div>
-
-            </section>
-        </main>
-
-        <!-- TOAST DE FEEDBACK + ANNULER -->
-        <div id="toast" class="fixed left-1/2 -translate-x-1/2 bottom-20 z-50 w-[92%] max-w-sm bg-[#222630] border border-amber-500/40 shadow-2xl rounded-2xl px-4 py-3 flex items-center justify-between gap-3 transition-all duration-300 opacity-0 pointer-events-none translate-y-4">
-            <div class="flex items-center gap-2.5 min-w-0">
-                <span class="w-2 h-2 rounded-full bg-amber-400 shrink-0"></span>
-                <p id="toast-message" class="text-sm font-medium text-white truncate">Ajouté</p>
-            </div>
-            <button id="toast-undo-btn" onclick="undoLastAction()" class="hidden shrink-0 text-xs font-bold uppercase tracking-wide text-amber-400 hover:text-amber-300 bg-amber-500/10 hover:bg-amber-500/20 px-3 py-1.5 rounded-lg transition-colors">
-                Annuler
-            </button>
-        </div>
-
-        <!-- NAVIGATION PAR 2 ONGLETS EN BAS -->
-        <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md z-40 bg-[#0f1115]/95 backdrop-blur-md border-t border-[#272b36] px-6 pt-2.5 pb-safe">
-            <div class="grid grid-cols-2 gap-4">
-                <button onclick="switchTab('add')" id="nav-add" class="tap-feedback flex flex-col items-center gap-1 py-1.5 rounded-xl text-amber-400 transition-colors">
-                    <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                        <circle cx="12" cy="12" r="10"></circle>
-                        <path d="M12 8v8M8 12h8"></path>
-                    </svg>
-                    <span class="text-xs font-semibold">Ajouter</span>
-                </button>
-                <button onclick="switchTab('stats')" id="nav-stats" class="tap-feedback flex flex-col items-center gap-1 py-1.5 rounded-xl text-gray-500 hover:text-gray-300 transition-colors">
-                    <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M3 3v18h18"></path>
-                        <path d="M18 17V9"></path>
-                        <path d="M13 17V5"></path>
-                        <path d="M8 17v-3"></path>
-                    </svg>
-                    <span class="text-xs font-semibold">Stats</span>
-                </button>
-            </div>
-        </nav>
+  <main id="view-add">
+    <div class="card">
+      <div class="sub" id="yearLabel">Total annuel</div>
+      <div class="total" id="totalLiters">0,0 L</div>
+      <div class="sub" id="totalPints">soit 0 pinte de 50 cl</div>
     </div>
 
-    <!-- MODALE : AJOUTER UN OUBLI / MODIFIER UNE ENTRÉE -->
-    <div id="entry-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/70 backdrop-blur-sm p-0 sm:p-4">
-        <div class="w-full max-w-md bg-[#1a1d24] border border-[#272b36] rounded-t-3xl sm:rounded-3xl p-5 space-y-4 shadow-2xl animate-fade-in">
-            <div class="flex items-center justify-between">
-                <h3 id="modal-title" class="text-base font-bold text-white">Ajouter un oubli</h3>
-                <button onclick="closeEntryModal()" class="p-1.5
+    <div class="card">
+      <div class="row" style="justify-content: space-between; align-items: baseline;">
+        <span class="sub">1. Type de bière</span>
+        <strong id="selectedTypeLabel" style="color: var(--accent); font-size: 0.9rem;">Guinness</strong>
+      </div>
+      <div class="types" id="typeList"></div>
+
+      <div class="sub" style="margin-top: 16px;">2. Touche le verre pour ajouter</div>
+      <div class="sizes">
+        <button type="button" class="size" onclick="addDrink(0.25)">25 cl<small>Demi</small></button>
+        <button type="button" class="size" onclick="addDrink(0.5)">50 cl<small>Pinte</small></button>
+        <button type="button" class="size" onclick="addDrink(1)">1 L<small>Litre</small></button>
+      </div>
+    </div>
+
+    <div class="row">
+      <button type="button" class="btn-sec" onclick="openModal()">+ Ajouter un oubli</button>
+      <button type="button" class="btn-sec" onclick="exportJson()">Exporter</button>
+      <button type="button" class="btn-sec" onclick="document.getElementById('importFile').click()">Importer</button>
+      <input type="file" id="importFile" accept="application/json" style="display:none;" onchange="importJson(event)" />
+    </div>
+
+    <div class="card" style="margin-top: 12px;">
+      <div class="sub">Dernier ajout</div>
+      <div id="lastEntry" style="margin-top: 6px; font-weight: 600;">Aucune bière enregistrée pour le moment.</div>
+    </div>
+  </main>
+
+  <main id="view-stats" style="display: none;">
+    <div class="card">
+      <div class="row" style="justify-content: space-between; align-items: center;">
+        <strong>Statistiques</strong>
+        <select id="periodSelect" style="width: auto;" onchange="render()">
+          <option value="year">Année</option>
+          <option value="month">Mois</option>
+          <option value="week">7 jours</option>
+        </select>
+      </div>
+
+      <div class="stats-grid">
+        <div class="kpi">
+          <span class="sub">Volume</span>
+          <strong id="statVolume">0,0 L</strong>
+        </div>
+        <div class="kpi">
+          <span class="sub">Verres / Favori</span>
+          <strong id="statMeta">0 · -</strong>
+        </div>
+      </div>
+
+      <div class="bars" id="bars"></div>
+    </div>
+
+    <div class="card">
+      <strong>Moment préféré</strong>
+      <div class="sub" id="favMoment" style="margin-top: 6px;">Pas encore assez de données</div>
+    </div>
+
+    <div class="card">
+      <strong>Répartition par type</strong>
+      <div id="typeBreakdown" style="margin-top: 8px;"></div>
+    </div>
+
+    <div class="card">
+      <div class="row" style="justify-content: space-between; align-items: center;">
+        <strong>Historique</strong>
+        <button type="button" class="btn-sec danger" style="padding: 6px 10px; font-size: 0.78rem;" onclick="clearAll()">Tout effacer</button>
+      </div>
+      <div id="historyList" style="margin-top: 6px;"></div>
+    </div>
+  </main>
+
+  <div class="toast" id="toast">
+    <span id="toastText">Ajouté</span>
+    <button type="button" class="btn-sec" style="padding: 7px 10px;" onclick="undoLast()">Annuler</button>
+  </div>
+
+  <dialog id="entryModal">
+    <form method="dialog" onsubmit="saveModal(event)">
+      <strong id="modalTitle">Ajouter un oubli</strong>
+      <input type="hidden" id="editId" />
+
+      <label for="mType">Type</label>
+      <select id="mType"></select>
+
+      <label for="mVolume">Volume</label>
+      <select id="mVolume">
+        <option value="0.25">25 cl (Demi)</option>
+        <option value="0.5">50 cl (Pinte)</option>
+        <option value="1">1 L (Litre)</option>
+      </select>
+
+      <label for="mDate">Date et heure</label>
+      <input type="datetime-local" id="mDate" required />
+
+      <div class="row" style="margin-top: 14px; justify-content: flex-end;">
+        <button type="button" class="btn-sec" onclick="closeModal()">Annuler</button>
+        <button type="submit" class="size" style="padding: 10px 14px; font-size: 0.92rem;">Enregistrer</button>
+      </div>
+    </form>
+  </dialog>
+
+  <nav>
+    <button type="button" id="nav-add" class="active" onclick="switchTab('add')">➕ Ajouter</button>
+    <button type="button" id="nav-stats" onclick="switchTab('stats')">📊 Stats</button>
+  </nav>
+
+  <script>
+    const TYPES = ["Guinness", "Blonde", "IPA", "Blanche", "Ambrée", "Fruitée"];
+    const STORAGE_KEY = "beertrack_local_entries_v1";
+    const memoryFallback = [];
+    let entries = loadEntries();
+    let selectedType = TYPES[0];
+    let lastAddedId = null;
+    let toastTimer = null;
+
+    function loadEntries() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (_) {
+        document.getElementById("storageBadge").textContent = "Mémoire temporaire";
+        return memoryFallback;
+      }
+    }
+
+    function saveEntries() {
+      entries.sort((a, b) => b.ts - a.ts);
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+        document.getElementById("storageBadge").textContent = "Sauvegarde locale";
+      } catch (_) {
+        memoryFallback.length = 0;
+        memoryFallback.push(...entries);
+        document.getElementById("storageBadge").textContent = "Mémoire temporaire";
+      }
+    }
+
+    function makeId() {
+      if (window.crypto && typeof crypto.randomUUID === "function") return crypto.randomUUID();
+      return String(Date.now()) + "-" + Math.random().toString(36).slice(2, 8);
+    }
+
+    function toLocalInput(ts) {
+      const d = new Date(ts);
+      d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
+      return d.toISOString().slice(0, 16);
+    }
+
+    function formatCl(liters) {
+      return liters === 1 ? "1 L" : `${Math.round(liters * 100)} cl`;
+    }
+
+    function addDrink(liters) {
+      const item = { id: makeId(), type: selectedType, liters, ts: Date.now() };
+      entries.unshift(item);
+      lastAddedId = item.id;
+      saveEntries();
+      showToast(`+${formatCl(liters)} ${selectedType}`);
+      render();
+    }
+
+    function undoLast() {
+      if (!lastAddedId) return;
+      entries = entries.filter((e) => e.id !== lastAddedId);
+      lastAddedId = null;
+      saveEntries();
+      hideToast();
+      render();
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      document.getElementById("toastText").textContent = msg;
+      toast.style.display = "flex";
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(hideToast, 4000);
+    }
+
+    function hideToast() {
+      document.getElementById("toast").style.display = "none";
+    }
+
+    function switchTab(tab) {
+      document.getElementById("view-add").style.display = tab === "add" ? "" : "none";
+      document.getElementById("view-stats").style.display = tab === "stats" ? "" : "none";
+      document.getElementById("nav-add").classList.toggle("active", tab === "add");
+      document.getElementById("nav-stats").classList.toggle("active", tab === "stats");
+      render();
+    }
+
+    function openModal(id = null) {
+      const entry = id ? entries.find((e) => e.id === id) : null;
+      const dialog = document.getElementById("entryModal");
+      const sel = document.getElementById("mType");
+      sel.innerHTML = TYPES.map((t) => `<option value="${t}" ${entry && entry.type === t ? "selected" : ""}>${t}</option>`).join("");
+      document.getElementById("modalTitle").textContent = entry ? "Modifier l'entrée" : "Ajouter un oubli";
+      document.getElementById("editId").value = entry ? entry.id : "";
+      document.getElementById("mVolume").value = entry ? String(entry.liters) : "0.5";
+      document.getElementById("mDate").value = toLocalInput(entry ? entry.ts : Date.now());
+      if (typeof dialog.showModal === "function") {
+        dialog.showModal();
+      } else {
+        dialog.setAttribute("open", "");
+      }
+    }
+
+    function closeModal() {
+      const dialog = document.getElementById("entryModal");
+      if (typeof dialog.close === "function") dialog.close();
+      dialog.removeAttribute("open");
+    }
+
+    function saveModal(e) {
+      e.preventDefault();
+      const id = document.getElementById("editId").value;
+      const type = document.getElementById("mType").value;
+      const liters = parseFloat(document.getElementById("mVolume").value);
+      const ts = new Date(document.getElementById("mDate").value).getTime();
+      if (!Number.isFinite(ts)) return;
+
+      if (id) {
+        entries = entries.map((x) => (x.id === id ? { ...x, type, liters, ts } : x));
+      } else {
+        entries.unshift({ id: makeId(), type, liters, ts });
+      }
+      saveEntries();
+      closeModal();
+      render();
+    }
+
+    function deleteEntry(id) {
+      entries = entries.filter((e) => e.id !== id);
+      if (lastAddedId === id) lastAddedId = null;
+      saveEntries();
+      render();
+    }
+
+    function clearAll() {
+      if (!entries.length) return;
+      if (!confirm("Effacer tout l'historique local ?")) return;
+      entries = [];
+      lastAddedId = null;
+      saveEntries();
+      render();
+    }
+
+    function exportJson() {
+      const blob = new Blob([JSON.stringify(entries, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `beertrack-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function importJson(ev) {
+      const file = ev.target.files && ev.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(String(reader.result || "[]"));
+          if (!Array.isArray(data)) return;
+          const valid = data.filter((x) => x && TYPES.includes(x.type) && typeof x.liters === "number" && typeof x.ts === "number");
+          entries = valid.map((x) => ({ id: x.id || makeId(), type: x.type, liters: x.liters, ts: x.ts }));
+          saveEntries();
+          render();
+          showToast(`${entries.length} entrées importées`);
+        } catch (_) {
+          showToast("Fichier JSON invalide");
+        }
+      };
+      reader.readAsText(file);
+      ev.target.value = "";
+    }
+
+    function render() {
+      const now = new Date();
+      const yr = now.getFullYear();
+
+      document.getElementById("yearLabel").textContent = `Total ${yr}`;
+      const yearEntries = entries.filter((e) => new Date(e.ts).getFullYear() === yr);
+      const sumYr = yearEntries.reduce((s, e) => s + e.liters, 0);
+      const pints = Math.round(sumYr / 0.5);
+      document.getElementById("totalLiters").textContent = `${sumYr.toFixed(1).replace(".", ",")} L`;
+      document.getElementById("totalPints").textContent = `soit ${pints} ${pints > 1 ? "pintes" : "pinte"} de 50 cl`;
+
+      document.getElementById("selectedTypeLabel").textContent = selectedType;
+      const typeList = document.getElementById("typeList");
+      typeList.innerHTML = "";
+      TYPES.forEach((t) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `chip ${t === "Guinness" ? "guinness " : ""}${t === selectedType ? "active" : ""}`;
+        btn.textContent = t;
+        btn.onclick = () => {
+          selectedType = t;
+          render();
+        };
+        typeList.appendChild(btn);
+      });
+
+      const last = entries[0];
+      document.getElementById("lastEntry").textContent = last
+        ? `${formatCl(last.liters)} ${last.type} — ${new Date(last.ts).toLocaleString("fr-FR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}`
+        : "Aucune bière enregistrée pour le moment.";
+
+      const period = document.getElementById("periodSelect").value;
+      const cutoff = period === "week"
+        ? Date.now() - 7 * 864e5
+        : period === "month"
+          ? new Date(yr, now.getMonth(), 1).getTime()
+          : new Date(yr, 0, 1).getTime();
+
+      const filtered = entries.filter((e) => e.ts >= cutoff);
+      const pSum = filtered.reduce((s, e) => s + e.liters, 0);
+      const counts = {};
+      filtered.forEach((e) => { counts[e.type] = (counts[e.type] || 0) + 1; });
+      const favType = Object.entries(counts).sort((a, b) => b[1] - a[1])[0]?.[0] || "-";
+
+      document.getElementById("statVolume").textContent = `${pSum.toFixed(1).replace(".", ",")} L`;
+      document.getElementById("statMeta").textContent = `${filtered.length} · ${favType}`;
+
+      const bars = document.getElementById("bars");
+      const buckets = period === "year" ? Array(12).fill(0) : Array(7).fill(0);
+      filtered.forEach((e) => {
+        const d = new Date(e.ts);
+        if (period === "year") buckets[d.getMonth()] += e.liters;
+        else buckets[(d.getDay() + 6) % 7] += e.liters;
+      });
+      const maxB = Math.max(...buckets, 0.1);
+      const labels = period === "year"
+        ? ["J", "F", "M", "A", "M", "J", "J", "A", "S", "O", "N", "D"]
+        : ["L", "Ma", "Me", "J", "V", "S", "D"];
+      bars.innerHTML = buckets
+        .map((v, i) => `<div class="bar-wrap"><div class="bar" style="height:${Math.round((v / maxB) * 100)}%"></div><div class="bar-lbl">${labels[i]}</div></div>`)
+        .join("");
+
+      if (entries.length) {
+        const days = ["Dimanche", "Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi"];
+        con
